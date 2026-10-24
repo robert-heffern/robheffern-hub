@@ -25,6 +25,13 @@
   .figcap{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
   .rowlab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;max-width:520px;margin:0 auto}
   footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;font-size:14px;color:var(--muted)}
+  .pill{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:14px;color:var(--ink);margin:1px}
+  .predict{background:var(--card);border:1px dashed var(--accent);border-radius:12px;padding:14px 16px;margin:16px 0}
+  .predict button[data-v]{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 15px;cursor:pointer}
+  .predict button[data-v]:hover{border-color:var(--accent)}
+  .predict button[data-v].picked{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .predict .said{margin:12px 0 0;font-size:15px;color:var(--ink)}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -43,13 +50,21 @@
   <!-- CASING -->
   <section>
     <h2>The letters that are their own capital</h2>
-    <p class="lede">Run "make it a capital" across the alphabet and ask which letters don't really change.
-    Here they are — top row small, bottom row capital. Look how little moves: these letters are the
-    <i>same drawing</i> at two sizes.</p>
-    <div class="box">
+    <p>Casing's fixed points are the letters it barely moves — the ones whose capital is the same drawing
+    at two sizes. Before you see the list, commit: <b>name three letters you think are their own
+    capital.</b> Actually pick them — you'll only notice what you missed if you've said them first.</p>
+    <div class="predict" id="g-self" data-target="self-body">
+      <button data-v="done">I've got my three — show me the list</button>
+      <p class="said" hidden>Now check them. Did you get the ones you'd never have guessed?</p>
+    </div>
+    <div class="box" id="self-body" hidden>
       <div class="fig" style="--src:url(fp/selfcap.png);aspect-ratio:576/138;max-width:520px;margin:0 auto"></div>
       <div class="rowlab" style="margin-top:6px"><span>small</span><span>capital</span></div>
       <p class="note" style="text-align:center;margin-top:12px">i j v w c z x s o — the fixed points of casing</p>
+      <p style="margin-top:14px">If you named <span class="pill">o</span>, <span class="pill">s</span>,
+      <span class="pill">c</span> — most people do — you were right but playing it safe. The ones that
+      catch people are <span class="pill">i</span>, <span class="pill">j</span>, <span class="pill">w</span>:
+      obviously their own capital once you see it, invisible until you do.</p>
     </div>
     <p>Now the opposite end — the letters casing <i>does</i> move, hard. Top row small, bottom row capital,
     and they barely look related:</p>
@@ -102,5 +117,18 @@
 
   <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
 </main>
+<script>
+function gate(id){
+  const g=document.getElementById(id); if(!g) return;
+  const tgt=document.getElementById(g.dataset.target), said=g.querySelector(".said");
+  g.querySelectorAll("button[data-v]").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button[data-v]").forEach(x=>x.classList.remove("picked"));
+    b.classList.add("picked");
+    if(said) said.hidden=false;
+    if(tgt) tgt.hidden=false;
+  }));
+}
+gate("g-self");
+</script>
 </body>
 </html>

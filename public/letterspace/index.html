@@ -38,6 +38,13 @@
   .big{font-size:60px;line-height:1;font-weight:700}
   footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;font-size:14px;color:var(--muted)}
   .pill{display:inline-block;background:var(--field);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:13px;color:var(--muted);margin:2px}
+  .predict{background:var(--card);border:1px dashed var(--accent);border-radius:12px;padding:14px 16px;margin:16px 0}
+  .predict .q{margin:0 0 10px;font-weight:600}
+  .predict button[data-v]{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 13px;margin:4px 6px 4px 0;cursor:pointer}
+  .predict button[data-v]:hover{border-color:var(--accent)}
+  .predict button[data-v].picked{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .predict .said{margin:12px 0 0;font-size:15px;color:var(--ink)}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -72,11 +79,10 @@
         </div>
       </div>
       <div class="status" id="fstatus">loading the map…</div>
-      <p class="note"><b>Try this:</b> drag slowly from one letter toward a far-off one and watch the
-      gap you cross — the half-formed shapes in between are letters that don't exist. That's the whole
-      trick in one motion. · Colors just mark groups: capitals, small letters, digits. The map is
-      flattened from a much bigger space to this flat picture, so it's a little squished — but the
-      neighbourhoods are real.</p>
+      <p class="note"><b>Before you drag it somewhere empty,</b> predict what the model paints there —
+      noise, a blurry nothing, or a plausible almost-letter — then go check. · Colors just mark groups:
+      capitals, small letters, digits. The map is flattened from a much bigger space to this flat
+      picture, so it's a little squished — but the neighbourhoods are real.</p>
     </div>
   </section>
 
@@ -95,12 +101,17 @@
   <!-- INTERPOLATION -->
   <section>
     <h2>The straight line between two letters</h2>
-    <p class="lede">Pick a letter to start and a letter to end. The slider walks in a straight line
-    from one to the other, through the space. Watch the shape hand off from the first to the second —
-    and notice it stays letter-<i>ish</i> the whole way. That's the space being smooth: no cliffs, no
-    teleporting, just one shape easing into another. The blurry shapes in the middle aren't the model
-    failing — they're real places in the space that just don't happen to have a letter living at them.</p>
-    <div class="box">
+    <p>The space is continuous, so you can walk a straight line from one letter to another and ask what
+    you pass through on the way. Before you do, commit — this matters, because you'll only notice the
+    answer if you've bet against it.</p>
+    <div class="predict" id="g-interp" data-target="interp-body">
+      <p class="q">What's in the space between M and N?</p>
+      <button data-v="nothing">nothing — a gap</button>
+      <button data-v="blur">a blur of M and N</button>
+      <button data-v="glyph">a different, coherent shape</button>
+      <p class="said" hidden>You bet: <b></b>. Drag the slider from M (left) to N (right) and judge for yourself.</p>
+    </div>
+    <div class="box" id="interp-body" hidden>
       <div class="ctl">
         <label>from</label><select id="ia"></select>
         <label>to</label><select id="ib"></select>
@@ -110,40 +121,48 @@
         <input id="interslider" type="range" min="0" max="100" value="0">
         <span class="status" id="istatus">drag the slider</span>
       </div>
+      <p class="note">Most people bet "a blur." If the middle reads as its own shape rather than a
+      double-exposure, that's the thing a lookup table can't fake: the gaps are real addresses in the
+      space, not averages of their neighbours.</p>
     </div>
   </section>
 
   <!-- VECTORS / CASING ARROW -->
   <section>
-    <h2>A direction you can walk — the same everywhere</h2>
-    <p>Here's the single idea that makes this powerful, and it needs no math. On a real map, "go north"
-    is a direction that means the same thing <i>wherever you're standing</i>. Walk north from your house
-    or north from the shop — it's the same move. A direction like that, one you can apply from anywhere,
-    is what people mean by the word <b class="term" title="a direction and distance you can apply from any starting point">vector</b>.
-    That's the whole definition: a vector is just a reusable "go this way, this far."</p>
-    <p>Now the surprising bit. In letterspace there is a single direction that means <b>"make this a
-    capital."</b> One fixed heading. Walk it from <span class="pill">c</span> and you arrive at
-    <span class="pill">C</span>. Walk the <i>same</i> heading from <span class="pill">o</span> and you land
-    on <span class="pill">O</span>; from <span class="pill">w</span> you get <span class="pill">W</span>.
-    The model was never taught this arrow — it fell out of how the letters arranged themselves. Start the
-    slider on <b>c, o, v, w,</b> or <b>x</b> and push — the small letter grows into its capital:</p>
-    <div class="box">
+    <h2>A direction you can walk</h2>
+    <p>On a real map, "go north" means the same thing wherever you're standing. A reusable move like
+    that — "go this way, this far," applied from anywhere — is what people mean by the word
+    <b class="term" title="a reusable move: a direction and distance you can apply from any starting point">vector</b>.
+    You already know these do strange things with meaning: a language model computes
+    <i>king − man + woman</i> and lands on <i>queen</i>.</p>
+    <p>So here's the bet, and it's a real one even if you do this for a living. In this model's space
+    there is a single "make uppercase" vector that nobody trained in — it fell out of how the letters
+    arranged themselves. <b>Does one such vector work for all 26 letters? And if it fails, on which
+    ones?</b> Pick before you touch the slider.</p>
+    <div class="predict" id="g-case" data-target="case-body">
+      <button data-v="all">works for all 26</button>
+      <button data-v="round">fails on the round ones (o, c, s)</button>
+      <button data-v="redrawn">fails on the redrawn ones (a, g, e)</button>
+      <button data-v="random">fails unpredictably</button>
+      <p class="said" hidden>You bet: <b></b>. Start the slider on c, o, w — then switch it to a, g, e.</p>
+    </div>
+    <div class="box" id="case-body" hidden>
       <div class="ctl"><label>start from</label><select id="casesel"></select></div>
       <div class="tcol" style="align-items:flex-start;width:100%">
         <canvas id="caseout" class="out" width="64" height="64"></canvas>
         <input id="caseslider" type="range" min="0" max="130" value="0">
         <span class="status" id="castatus">slide to walk the "make it a capital" direction</span>
       </div>
-      <p>Then switch it to <span class="pill">a</span>, <span class="pill">g</span>, or
-      <span class="pill">e</span> and push the same slider. It barely moves. <b>That's not a glitch —
-      it's the model telling you something true.</b> <span class="pill">C</span> and
-      <span class="pill">c</span> are the same drawing at two sizes, so one arrow gets you there. But
-      <span class="pill">A</span> and <span class="pill">a</span> are <i>different shapes</i> we just agreed
-      to call the same letter — there's no single move between them, so the arrow stalls. You can feel,
-      with a slider, which of our letters are really one shape and which are two in a trenchcoat.</p>
-      <p class="note">The working version is the shape cousin of a famous word trick, where a computer
-      does <i>king − man + woman</i> and lands on <i>queen</i> — the same reusable-direction idea, done
-      with letter shapes instead of word meanings.</p>
+      <p>Unless you bet "redrawn," the space just corrected you. The one vector works on
+      <span class="pill">c</span>, <span class="pill">o</span>, <span class="pill">w</span> — letters whose
+      capital is the same drawing resized — and <i>stalls</i> on <span class="pill">a</span>,
+      <span class="pill">g</span>, <span class="pill">e</span>, because those aren't one shape at two
+      sizes. They're two unrelated drawings we agreed to call one letter, and no single reusable move can
+      bridge two different shapes. You just found, with a slider, which half of your own alphabet is a
+      costume and which half is two letters in a trenchcoat.</p>
+      <p class="note">It's the shape cousin of king − man + woman — and the fact that it only
+      <i>half</i>-works is the more interesting half of the result. A clean "casing is a vector" story
+      would have been a lie.</p>
     </div>
   </section>
 
@@ -288,7 +307,7 @@ async function caseShow(){
   drawTile(document.getElementById("caseout"), await decode(addv(z,V.case_dir,t)));
   const st=document.getElementById("castatus");
   if(t<0.05) st.textContent="the small letter — now push the slider right";
-  else if(REDRAWN.has(ch)) st.textContent="barely moving? that's the finding, not a bug — read on";
+  else if(REDRAWN.has(ch)) st.textContent="stalled. did your bet cover this one?";
   else st.textContent="…growing into its capital";
 }
 // width dial
@@ -296,6 +315,17 @@ async function widthShow(){
   const z=zOf(+document.getElementById("widthsel").value);
   const t=+document.getElementById("widthslider").value/100*2.2;
   drawTile(document.getElementById("widthout"), await decode(addv(z,V.width_dir,t)));
+}
+// prediction gate: nothing reveals until the reader commits to a guess
+function gate(id){
+  const g=document.getElementById(id); if(!g) return;
+  const tgt=document.getElementById(g.dataset.target), said=g.querySelector(".said");
+  g.querySelectorAll("button[data-v]").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button[data-v]").forEach(x=>x.classList.remove("picked"));
+    b.classList.add("picked"); g.dataset.choice=b.dataset.v;
+    if(said){said.querySelector("b").textContent=b.textContent; said.hidden=false;}
+    if(tgt) tgt.hidden=false;
+  }));
 }
 
 async function init(){
@@ -307,8 +337,8 @@ async function init(){
   fillSel(document.getElementById("ib"),()=>true);
   fillSel(document.getElementById("casesel"),lm=>lm.grp==="latin_lower");
   fillSel(document.getElementById("widthsel"),lm=>lm.grp==="latin_upper");
-  document.getElementById("ia").value=V.landmarks.findIndex(l=>l.ch==="A");
-  document.getElementById("ib").value=V.landmarks.findIndex(l=>l.ch==="B");
+  document.getElementById("ia").value=V.landmarks.findIndex(l=>l.ch==="M");
+  document.getElementById("ib").value=V.landmarks.findIndex(l=>l.ch==="N");
   document.getElementById("casesel").value=V.landmarks.findIndex(l=>l.ch==="c");
   document.getElementById("widthsel").value=V.landmarks.findIndex(l=>l.ch==="A");
   document.getElementById("interslider").addEventListener("input",interShow);
@@ -318,6 +348,7 @@ async function init(){
   document.getElementById("casesel").addEventListener("change",caseShow);
   document.getElementById("widthslider").addEventListener("input",widthShow);
   document.getElementById("widthsel").addEventListener("change",widthShow);
+  gate("g-interp"); gate("g-case");
   initField(); interShow(); caseShow(); widthShow();
 }
 init().catch(e=>{fstatus.textContent="Could not load the model.";console.error(e);});

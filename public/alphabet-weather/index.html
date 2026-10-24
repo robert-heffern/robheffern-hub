@@ -27,6 +27,13 @@
   .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
   .legend{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
   footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;font-size:14px;color:var(--muted)}
+  .predict{background:var(--card);border:1px dashed var(--accent);border-radius:12px;padding:14px 16px;margin:16px 0}
+  .predict .q{margin:0 0 10px;font-weight:600}
+  .predict button[data-v]{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 13px;margin:4px 6px 4px 0;cursor:pointer}
+  .predict button[data-v]:hover{border-color:var(--accent)}
+  .predict button[data-v].picked{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .predict .said{margin:12px 0 0;font-size:15px;color:var(--ink)}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -59,7 +66,16 @@
 
   <section>
     <h2>The map</h2>
-    <div class="mapbox">
+    <p>One bet before it loads — and it's real even if you know what a gradient is. "Next letter" is an
+    operation on this space; picture its arrows. <b>Do they flow one way, downhill, so the alphabet rolls
+    cleanly from A down to Z? Or do they swirl?</b></p>
+    <div class="predict" id="g-map" data-target="mapbox">
+      <button data-v="downhill">downhill — a clean gradient to Z</button>
+      <button data-v="swirl">it swirls</button>
+      <button data-v="mix">mostly downhill, some swirl</button>
+      <p class="said" hidden>You bet: <b></b>. Leave <i>wind</i> on, trace a few letters, then flip on <i>storms</i> and <i>height</i>.</p>
+    </div>
+    <div class="mapbox" id="mapbox" hidden>
       <canvas id="map" width="1120" height="1120"></canvas>
       <div class="controls">
         <fieldset><legend>layers</legend>
@@ -98,6 +114,15 @@
     different model trained tomorrow would draw a different map with the same overall weather. So:
     a fact about letters is that "next" is a local rule that can't be laid out as one global order.
     A fact about <i>this model</i> is where, precisely, each gust happens to blow.</p>
+    <p><b>You're about to object that the swirl is a projection artifact.</b> Good instinct — this
+    picture <i>is</i> a 2-D shadow of a 64-D field, and curl of a shadow can lie. But the headline claim
+    doesn't come from the picture: "it doesn't flatten into a downhill" is measured in the full 64
+    dimensions, by trying to fit a single height function to the whole field and watching most of the
+    field refuse to fit. The 2-D map is the illustration; the number behind it never gets projected.
+    The honest hole in it: I haven't retrained the model under new seeds to confirm the swirl is a
+    property of letters and not of this particular run — so treat the <i>strength</i> as unproven and
+    the <i>direction</i> (not a clean downhill) as solid. If you want to break it, that's the crack to
+    pull on.</p>
   </section>
 
   <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
@@ -237,6 +262,17 @@ async function init(){
   buildControls(); buildGrids(); updateLegend(); draw();
   window.addEventListener("resize",draw);
 }
+function gate(id){
+  const g=document.getElementById(id); if(!g) return;
+  const tgt=document.getElementById(g.dataset.target), said=g.querySelector(".said");
+  g.querySelectorAll("button[data-v]").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button[data-v]").forEach(x=>x.classList.remove("picked"));
+    b.classList.add("picked");
+    if(said){said.querySelector("b").textContent=b.textContent; said.hidden=false;}
+    if(tgt) tgt.hidden=false;
+  }));
+}
+gate("g-map");
 init().catch(e=>{document.getElementById("legend").textContent="Could not load the map data.";console.error(e);});
 </script>
 </body>
