@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>After Zed</title>
-<meta name="description" content="A neural net trained to draw the next letter in an alphabet — and what it invents past the end of one.">
+<meta name="description" content="A neural net learned to walk an alphabet as an image operation — in five scripts — then I asked it for the 27th letter, and the letter before A.">
 <style>
   :root{--paper:#f7f4ee;--ink:#20201c;--muted:#6b675e;--line:#ddd7cb;--card:#fffefb;--accent:#9a5b34;--glyph:#20201c;}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#171613;--ink:#eae6dc;--muted:#9a948a;--line:#332f28;--card:#1e1c18;--accent:#d59c6b;--glyph:#eae6dc;}}
@@ -14,96 +14,197 @@
   .wrap{max-width:720px;margin:0 auto;padding:52px 20px 80px}
   h1{font-size:40px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
   .tag{color:var(--muted);font-style:italic;font-size:19px;margin:0 0 30px}
+  h2{font-size:24px;margin:50px 0 6px;letter-spacing:-0.01em}
   .lede{color:var(--muted);margin:0 0 20px}
   p{margin:0 0 16px}
+  section{border-top:1px solid var(--line);padding-top:8px}
   a{color:var(--accent)}
-  .note{font-size:14px;color:var(--muted);min-height:18px}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:22px 0}
-  .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+  .note{font-size:14px;color:var(--muted)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+  .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0}
   .ctl label{font-size:14px;color:var(--muted)}
   select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink)}
   fieldset{border:1px solid var(--line);border-radius:9px;padding:6px 12px;margin:0}
-  fieldset label{margin-right:12px}
-  input[type=radio]{vertical-align:middle}
-  .row2{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
-  .seqout{width:150px;height:150px;background:var(--glyph);
-          -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mask-mode:alpha;
-          -webkit-mask-size:var(--msz,150px 150px);mask-size:var(--msz,150px 150px);
-          -webkit-mask-position:var(--mpos,0 0);mask-position:var(--mpos,0 0);}
-  .cap{font-size:13px;color:var(--muted);text-align:center;display:block;margin-top:6px}
+  fieldset label{margin-right:12px;font-size:14px}
+  .slider{width:100%;max-width:560px;margin:14px 0 6px}
+  canvas.bigout{width:150px;height:150px;image-rendering:auto;background:transparent}
   .kv{font-variant-numeric:tabular-nums}
-  .slider{width:100%;max-width:520px;margin:10px 0;accent-color:var(--accent)}
-  .related{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
-  footer{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:14px;color:var(--muted)}
+  .status{font-size:13px;color:var(--muted);min-height:18px;margin-top:6px}
+  .trip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+  .tcol{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+  .tlab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .arrow{color:var(--muted);font-size:22px}
+  canvas.sm{width:72px;height:72px;image-rendering:auto;background:transparent}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <h1>After Zed</h1>
-  <p class="tag">A model that learned the order of an alphabet — and what it draws past the last letter.</p>
-  <p class="lede">The companion to Capitals and After Nine, aimed at letters instead of digits. Same idea: a net trained to morph a glyph into the next one in its alphabet — B after A, Ψ after Χ — rendered as a slider you can scrub, across Latin, Greek, Cyrillic, and Armenian, upper and lower.</p><p class="lede">Pick an alphabet and a letter and drag it forward into its successor. The ends are where it gets strange: ask for the letter after Z, or after the last letter of Greek or Armenian, and the sequence runs out. Watch what it draws when there is nothing next.</p>
-  <section class="box">
-    <div class="ctl">
-      <label>Alphabet: <select id="seq"></select></label>
-      <label>Letter: <select id="ch"></select></label>
-      <fieldset>
-        <label><input type="radio" name="dir" value="fwd" checked> forward</label>
-        <label><input type="radio" name="dir" value="back"> backward</label>
-      </fieldset>
-    </div>
-    <div class="row2">
-      <div style="text-align:center">
-        <div id="out" class="seqout"></div>
-        <span class="cap">step <span id="stepn" class="kv">0</span> / <span id="stepmax" class="kv">0</span></span>
-      </div>
-      <div style="flex:1;min-width:260px">
-        <input type="range" id="slider" class="slider" min="0" max="0" value="0">
-        <div class="note" id="status">drag to watch it settle</div>
+  <p class="tag">The 27th letter, and the one before A.</p>
+
+  <p>An alphabet is a list someone stopped writing. A is first, Z is last, and the only reason there
+  are 26 is that that's where the tradition happened to end. The order is real — B really does follow A
+  — but the <i>boundaries</i> are arbitrary. So two questions with no real answer: what's the
+  <b>27th</b> letter, the one that would come after Z? And what sits <i>before</i> A?</p>
+
+  <p>I taught a small neural network to walk an alphabet as an <i>image</i> operation. Across hundreds
+  of fonts, in five scripts — Latin, Greek, Cyrillic, Armenian, upper and lower — it learned "given this
+  letter, in this font's hand, draw the one <i>k</i> places further along." It never saw a 27th letter.
+  Then I asked for one.</p>
+
+  <!-- PICK SCRIPT -->
+  <section>
+    <h2>Pick an alphabet</h2>
+    <p class="lede">Everything below follows the alphabet you choose here.</p>
+    <div class="box">
+      <div class="ctl">
+        <label>Alphabet:</label>
+        <select id="alpha"></select>
       </div>
     </div>
   </section>
-  <p class="related">Companion pieces: <a href="/after-nine">what comes after 9</a>, and the one that started it — <a href="/capitals">Capitals</a>, on casing as a transformation, and <a href="/letterspace">Letterspace</a>, on how a machine turns letters into a map you can walk around, and <a href="/fixed-points">Fixed Points</a>, on the shapes these operations can’t move.</p>
-  <footer>Built by Rob Heffern. A sibling of the Capitals model — a glyph successor net, trained on sequence instead of case. Static page, no model at runtime; the frames are precomputed.</footer>
-</div>
+
+  <!-- THE EDGES -->
+  <section>
+    <h2>The two edges</h2>
+    <p class="lede">One step past the last letter. One step before the first. No training example exists
+    for either — this is the model guessing at letters that were never written.</p>
+    <div class="box">
+      <div class="trip">
+        <div class="tcol"><canvas class="sm" id="elin" width="64" height="64"></canvas><span class="tlab" id="ellab">Z</span></div>
+        <span class="arrow">+1 →</span>
+        <div class="tcol"><canvas class="sm" id="elout" width="64" height="64"></canvas><span class="tlab">after last</span></div>
+        <span style="width:24px"></span>
+        <div class="tcol"><canvas class="sm" id="efin" width="64" height="64"></canvas><span class="tlab" id="eflab">A</span></div>
+        <span class="arrow">−1 →</span>
+        <div class="tcol"><canvas class="sm" id="efout" width="64" height="64"></canvas><span class="tlab">before first</span></div>
+      </div>
+      <p class="note">It can't invent a genuinely new letterform, so it reaches for the nearest ones it
+      knows. The 27th letter arrives as an echo of the 26 that came before it.</p>
+    </div>
+  </section>
+
+  <!-- WALK IT -->
+  <section>
+    <h2>Walk it to infinity</h2>
+    <p class="lede">Pick a letter and a direction, then drag. Each step feeds the model's own output
+    back in. It holds the alphabet for a few letters, then the compounding error pulls it off the rails,
+    and far enough out every starting letter collapses into the same blob — the heat death of the
+    alphabet.</p>
+    <p class="note"><b>Try this:</b> start at <b>A</b>, push <b>forward</b>, and watch it step A, B, C, D
+    before it dissolves. The dissolving isn't a bug — it's the model running out of real letters and
+    guessing past the end.</p>
+    <div class="box">
+      <div class="ctl">
+        <label>Start from:</label>
+        <select id="seed"></select>
+        <fieldset>
+          <label><input type="radio" name="dir" value="fwd" checked> forward (+1)</label>
+          <label><input type="radio" name="dir" value="back"> backward (−1)</label>
+        </fieldset>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+        <div class="tcol"><canvas class="bigout" id="out" width="64" height="64"></canvas>
+          <span class="tlab">step <span class="kv" id="n">0</span></span></div>
+        <div style="flex:1;min-width:260px">
+          <input class="slider" id="slider" type="range" min="0" max="48" value="0">
+          <div class="status" id="status">drag to step along the alphabet</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHODS -->
+  <section>
+    <h2>How it works</h2>
+    <p>The model is a bottleneck autoencoder. It squeezes a glyph down to a small bundle of numbers —
+    enough to capture "which font, which position in the sequence" — and rebuilds the image from that
+    bundle, with no shortcut wire from input to output. Because it must reconstruct from scratch, it
+    can't copy the input forward; it has to actually <i>know</i> the next letter's shape. That matters
+    here more than anywhere: A and B share no pixels, so a model with a copy path would just hand back
+    the A.</p>
+    <p>Alongside the squeezed glyph it gets a signed <b>step</b> (+3 = "three letters along," −1 = "one
+    back") and a tag for which alphabet this is — the tag is doing real work, because A, Α (Greek) and
+    А (Cyrillic) are the same pixels and only the tag says which list to walk. Trained on every pair
+    within a few positions, across five scripts and hundreds of fonts, it learns stepping as one smooth
+    operation that runs in either direction.</p>
+    <p>Asking for the 27th letter is just feeding step +1 to a letter with no successor. The model
+    answers with the nearest shapes it knows, and recursion compounds the guess until the glyph forgets
+    it was ever a letter. There is no 27th letter. This is the shape of its absence.</p>
+  </section>
+
+  <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
+</main>
+
 <script>
-(function(){
-  var DISP=150, SEQS=["latin_upper","latin_lower","greek_upper","greek_lower","cyrillic_upper","cyrillic_lower","armenian_upper","armenian_lower"], DEFAULT={"seq":"latin_upper","char":"Z"};
-  var out=document.getElementById("out"), slider=document.getElementById("slider");
-  var stepn=document.getElementById("stepn"), stepmax=document.getElementById("stepmax");
-  var status=document.getElementById("status"), chSel=document.getElementById("ch");
-  var seqSel=document.getElementById("seq");
-  var MAN=null, seq=null, cur=null;
-  function nice(k){ return k.replace(/_/g," ").replace(/\b\w/g,function(m){return m.toUpperCase();}); }
-  function fillChars(){ chSel.innerHTML=""; MAN.seqs[seq].chars.forEach(function(c,i){ var o=document.createElement("option"); o.value=i; o.textContent=c; chSel.appendChild(o); }); }
-  function stripFor(ci,dir){ var ch=MAN.seqs[seq].chars[ci]; return (MAN.seqs[seq].strips||[]).filter(function(s){return s.char===ch&&s.dir===dir;})[0]; }
-  function pick(){
-    var ci=parseInt(chSel.value,10)||0, dir=(document.querySelector('input[name=dir]:checked')||{}).value||"fwd";
-    cur=stripFor(ci,dir);
-    if(!cur){ status.textContent="(no strip for that one)"; return; }
-    out.style.webkitMaskImage=out.style.maskImage="url(spr2/"+cur.file+")";
-    out.style.setProperty("--msz",(cur.frames*DISP)+"px "+DISP+"px");
-    slider.max=cur.frames-1; slider.value=0; stepmax.textContent=cur.frames-1;
-    show(0);
-  }
-  function show(n){
-    out.style.setProperty("--mpos",(-n*DISP)+"px 0");
-    stepn.textContent=n;
-    status.textContent = (cur && n>=cur.settled) ? "settled — the model’s answer for what comes next" : "drag to watch it settle";
-  }
-  chSel.addEventListener("change",pick);
-  document.querySelectorAll('input[name=dir]').forEach(function(r){ r.addEventListener("change",pick); });
-  slider.addEventListener("input",function(e){ show(parseInt(e.target.value,10)); });
-  if(seqSel){ seqSel.addEventListener("change",function(){ seq=seqSel.value; fillChars(); chSel.value=0; pick(); }); }
-  fetch("spr2/manifest.json").then(function(r){return r.json();}).then(function(m){
-    MAN=m;
-    if(seqSel){ SEQS.forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=nice(k); seqSel.appendChild(o); }); }
-    seq = (DEFAULT && DEFAULT.seq) || SEQS[0];
-    if(seqSel) seqSel.value=seq;
-    fillChars();
-    if(DEFAULT && DEFAULT.char!=null){ var idx=MAN.seqs[seq].chars.indexOf(DEFAULT.char); if(idx>=0) chSel.value=idx; }
-    pick();
-  }).catch(function(){ status.textContent="Couldn’t load the sprites — spr2/manifest.json didn’t fetch."; });
-})();
+const SIZE=64;
+// label, sequence key — order matches the <select>
+const ALPHAS=[
+  ["Latin  A–Z","latin_upper"],["Latin  a–z","latin_lower"],
+  ["Greek  Α–Ω","greek_upper"],["Greek  α–ω","greek_lower"],
+  ["Cyrillic  А–Я","cyrillic_upper"],["Cyrillic  а–я","cyrillic_lower"],
+  ["Armenian  Ա–Ֆ","armenian_upper"],["Armenian  ա–ֆ","armenian_lower"],
+];
+let man=null, SEQ="latin_upper", seqChars=[], dir="fwd", stripImg=null, stripFrames=49;
+
+function loadImg(u){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});}
+function spriteFrame(img,step){const c=document.createElement("canvas");c.width=c.height=SIZE;const x=c.getContext("2d");x.clearRect(0,0,SIZE,SIZE);x.drawImage(img,step*SIZE,0,SIZE,SIZE,0,0,SIZE,SIZE);const d=x.getImageData(0,0,SIZE,SIZE).data;const f=new Float32Array(SIZE*SIZE);for(let i=0;i<SIZE*SIZE;i++)f[i]=d[i*4+3]/255;return f;}
+function drawTile(canvas,arr){const ctx=canvas.getContext("2d"),im=ctx.createImageData(SIZE,SIZE);const css=getComputedStyle(document.body).getPropertyValue("--glyph").trim();const m=css.match(/#?([0-9a-f]{6})/i);let r=32,gg=32,b=28;if(m){r=parseInt(m[1].substr(0,2),16);gg=parseInt(m[1].substr(2,2),16);b=parseInt(m[1].substr(4,2),16);}for(let i=0;i<SIZE*SIZE;i++){let v=arr[i];v=Math.max(0,Math.min(1,(v-0.45)*2.2+0.5));im.data[i*4]=r;im.data[i*4+1]=gg;im.data[i*4+2]=b;im.data[i*4+3]=Math.round(v*255);}ctx.clearRect(0,0,SIZE,SIZE);ctx.putImageData(im,0,0);}
+function stripFile(pos,d){return `spr2/it_${SEQ}_${String(pos).padStart(2,"0")}_${d}.png`;}
+
+async function showEdges(){
+  const last=seqChars.length-1;
+  document.getElementById("ellab").textContent=seqChars[last];
+  document.getElementById("eflab").textContent=seqChars[0];
+  const fl=await loadImg(stripFile(last,"fwd"));
+  drawTile(document.getElementById("elin"),spriteFrame(fl,0));
+  drawTile(document.getElementById("elout"),spriteFrame(fl,1));
+  const ff=await loadImg(stripFile(0,"back"));
+  drawTile(document.getElementById("efin"),spriteFrame(ff,0));
+  drawTile(document.getElementById("efout"),spriteFrame(ff,1));
+}
+async function loadStrip(){
+  const pos=+document.getElementById("seed").value;
+  stripImg=await loadImg(stripFile(pos,dir));
+  const info=man.seqs[SEQ].strips.find(s=>s.pos===pos&&s.dir===dir);
+  stripFrames=info?info.frames:49;
+  document.getElementById("slider").max=stripFrames-1;
+}
+function show(n){
+  if(!stripImg)return;
+  drawTile(document.getElementById("out"),spriteFrame(stripImg,n));
+  document.getElementById("n").textContent=n;
+  const st=document.getElementById("status");
+  if(n===0) st.textContent="your starting letter";
+  else if(n<=3) st.textContent="stepping along — it's still holding the letter's shape";
+  else if(n<=9) st.textContent="the error compounds each step — it's forgetting it was a letter";
+  else st.textContent="…and there's the blob. Every path ends here. This is infinity.";
+}
+function fillSeeds(){
+  seqChars=man.seqs[SEQ].chars;
+  const sel=document.getElementById("seed");
+  sel.innerHTML=seqChars.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  sel.value=0;
+}
+async function onAlpha(){
+  SEQ=ALPHAS[+document.getElementById("alpha").value][1];
+  fillSeeds();
+  await showEdges();
+  document.getElementById("slider").value=0;
+  await loadStrip(); show(0);
+}
+async function init(){
+  man=await (await fetch("spr2/manifest.json")).json();
+  const asel=document.getElementById("alpha");
+  asel.innerHTML=ALPHAS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("");
+  asel.addEventListener("change",onAlpha);
+  document.getElementById("seed").addEventListener("change",async()=>{document.getElementById("slider").value=0;await loadStrip();show(0);});
+  document.querySelectorAll('input[name=dir]').forEach(r=>r.addEventListener("change",async e=>{dir=e.target.value;document.getElementById("slider").value=0;await loadStrip();show(0);}));
+  document.getElementById("slider").addEventListener("input",e=>show(+e.target.value));
+  await onAlpha();
+}
+init();
 </script>
 </body>
 </html>

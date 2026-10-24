@@ -44,6 +44,7 @@
 <main class="wrap">
   <h1>Letterspace</h1>
   <p class="tag">Every letter is a place. Here's the map — and you can walk around in it.</p>
+  <p class="note" style="margin:-22px 0 26px"><b>Part 1 of 3</b> · the deep tour continues with <a href="/fixed-points">Fixed Points</a> and <a href="/alphabet-weather">Alphabet Weather</a>.<br>Everything below is one small neural network's picture of letters. When it says "the space," it means <i>this model's</i> space — the surprises are real, but they're facts about a machine's imagination, not laws of the alphabet.</p>
 
   <p>Here's a strange idea that turns out to be true. When a computer learns what letters look like,
   it doesn't store them as pictures in a drawer. It arranges them in a kind of <b>space</b> — the way
@@ -71,8 +72,10 @@
         </div>
       </div>
       <div class="status" id="fstatus">loading the map…</div>
-      <p class="note">Colors just mark groups: capitals, small letters, digits. The map is flattened
-      from a much bigger space down to this flat picture, so it's a little squished — but the
+      <p class="note"><b>Try this:</b> drag slowly from one letter toward a far-off one and watch the
+      gap you cross — the half-formed shapes in between are letters that don't exist. That's the whole
+      trick in one motion. · Colors just mark groups: capitals, small letters, digits. The map is
+      flattened from a much bigger space to this flat picture, so it's a little squished — but the
       neighbourhoods are real.</p>
     </div>
   </section>
@@ -95,7 +98,8 @@
     <p class="lede">Pick a letter to start and a letter to end. The slider walks in a straight line
     from one to the other, through the space. Watch the shape hand off from the first to the second —
     and notice it stays letter-<i>ish</i> the whole way. That's the space being smooth: no cliffs, no
-    teleporting, just one shape easing into another.</p>
+    teleporting, just one shape easing into another. The blurry shapes in the middle aren't the model
+    failing — they're real places in the space that just don't happen to have a letter living at them.</p>
     <div class="box">
       <div class="ctl">
         <label>from</label><select id="ia"></select>
@@ -187,7 +191,12 @@
     the shape of the trick is the same one running the big ones.</p>
   </section>
 
-  <p style="border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-size:14px;color:var(--muted)">This is the engine behind three other pages: <a href="/capitals">Capitals</a>, <a href="/after-nine">what comes after 9</a>, and <a href="/after-zed">the letter after Z</a>, and <a href="/alphabet-weather">Alphabet Weather</a>, the next-letter field drawn as a weather map you can explore.</p>
+  <section style="border-top:none;padding-top:0">
+    <p style="font-size:17px;margin-top:36px"><b>Next in the tour →</b> <a href="/fixed-points">Fixed
+    Points</a>: the shapes these moves <i>can't</i> budge — and where the C-versus-c trick finally gets
+    proven.</p>
+  </section>
+
   <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
 </main>
 
@@ -271,11 +280,16 @@ async function interShow(){
   document.getElementById("istatus").textContent=t<0.04?"at the start":t>0.96?"at the end":`${Math.round(t*100)}% of the way across`;
 }
 // casing arrow
+const REDRAWN=new Set(["a","b","d","e","f","g","h","k","l","m","n","q","r","t","y"]);
 async function caseShow(){
-  const z=zOf(+document.getElementById("casesel").value);
+  const idx=+document.getElementById("casesel").value;
+  const ch=V.landmarks[idx].ch, z=zOf(idx);
   const t=+document.getElementById("caseslider").value/100;
   drawTile(document.getElementById("caseout"), await decode(addv(z,V.case_dir,t)));
-  document.getElementById("castatus").textContent=t<0.05?"the small letter":"walking the capital direction…";
+  const st=document.getElementById("castatus");
+  if(t<0.05) st.textContent="the small letter — now push the slider right";
+  else if(REDRAWN.has(ch)) st.textContent="barely moving? that's the finding, not a bug — read on";
+  else st.textContent="…growing into its capital";
 }
 // width dial
 async function widthShow(){

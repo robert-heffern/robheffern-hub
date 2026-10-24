@@ -33,13 +33,29 @@
 <main class="wrap">
   <h1>Alphabet Weather</h1>
   <p class="tag">A weather map of letterspace — where "next" blows, stalls, and spins.</p>
+  <p class="note" style="margin:-22px 0 26px"><b>Part 3 of 3</b> · the finale, after <a href="/letterspace">Letterspace</a> and <a href="/fixed-points">Fixed Points</a>.<br>New here? This one leans on the first two — if "letters live on a map" is news to you, start with <a href="/letterspace">Letterspace</a> and come back.</p>
 
-  <p>Every glyph a small AI knows sits somewhere on this map, and at each one there's an arrow: the
-  direction "the next letter" would push it. Read it like a weather chart. The <b>wind</b> is the one
-  thing you really need — follow the arrow off any letter to see where succession carries it. Turn the
-  other layers on only when you're curious: <b>height</b> is the best guess at an "uphill" for the
-  whole field (it mostly fails — that's the interesting part), and <b>storms</b> marks where the wind
-  spins instead of flowing, the places the alphabet curls back on itself.</p>
+  <p>The alphabet feels like the simplest thing you own. Twenty-six letters, one after another,
+  memorized before you could tie your shoes. A, then B, then C — what's to explain?</p>
+
+  <p>But <i>after</i> is doing a lot of quiet work in that sentence. It's an instruction: given a
+  letter, make the next one. And an instruction that turns one shape into another is exactly the kind
+  of thing you can hand to a machine and then ask hard questions about. Elsewhere in this cabinet, a
+  small neural network learned to do just that — and in the process it laid every letter out as a point
+  in a space, like towns on a map, with "next letter" becoming a little arrow at each town, pointing
+  toward where you'd go.</p>
+
+  <p>Line up all those arrows and you don't have a list anymore. You have a <b>wind</b> — a direction
+  blowing across the whole map of letters. And once you're looking at a wind, you can ask the things
+  you'd ask about any wind. Where does it blow straight? Where does it stall? And the question that
+  turned out to be the real surprise: does it ever just <i>spin</i>?</p>
+
+  <p>It does. All over the place. The tidy A-to-B-to-C you learned as a child is, laid out in full, a
+  weather system — gusts and dead air and little rotating storms where the order curls back on itself.
+  This page is that weather, drawn as a map you can read. Below, <b>wind</b> is the one layer you really
+  need — follow the arrow off any letter to see where "next" carries it. Switch on <b>storms</b> to see
+  where the wind rotates instead of flowing, and <b>height</b> to watch the arrows refuse to roll
+  downhill. Toggle scripts on and off to read one alphabet's weather at a time.</p>
 
   <section>
     <h2>The map</h2>
@@ -56,8 +72,10 @@
       </div>
       <div class="legend" id="legend"></div>
     </div>
-    <p class="note">Positions are a flattened shadow of a 64-dimensional space, so distances are only
-    roughly meaningful — but the neighbourhoods and the swirl are real. Drag nothing; just toggle.</p>
+    <p class="note"><b>Start simple:</b> leave only <b>wind</b> on, uncheck every script but <b>Latin</b>,
+    and trace A → B → C with your eye — notice the little arrows don't march one way, they wheel around.
+    Then flip <b>storms</b> on to see exactly where. · Positions are a flattened shadow of a 64-dimensional
+    space, so distances are only roughly meaningful — but the neighbourhoods and the swirl are real.</p>
   </section>
 
   <section>
@@ -71,7 +89,17 @@
     staircase you descend. It's a weather system.</p>
   </section>
 
-  <p style="border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-size:14px;color:var(--muted)">The map here is built on the space from <a href="/letterspace">Letterspace</a>; the still blobs it drifts into are the subject of <a href="/fixed-points">Fixed Points</a>.</p>
+  <section>
+    <h2>How much to trust this</h2>
+    <p>Enough to enjoy it, not enough to tattoo it. Honestly: this is one small model's map, flattened
+    from 64 dimensions down to 2 for the picture, with the wind smoothed between letters to fill the
+    gaps. The <i>spin is real</i> — succession genuinely won't flatten into a tidy downhill, and that
+    holds up when you measure it carefully — but the exact storms you see are an estimate, and a
+    different model trained tomorrow would draw a different map with the same overall weather. So:
+    a fact about letters is that "next" is a local rule that can't be laid out as one global order.
+    A fact about <i>this model</i> is where, precisely, each gust happens to blow.</p>
+  </section>
+
   <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
 </main>
 

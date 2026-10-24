@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>After Nine</title>
-<meta name="description" content="A neural net trained to draw the next glyph in a sequence — and what it reaches for when the digits run out.">
+<meta name="description" content="A neural net learned to walk a number line as an image operation. Then I asked it what comes after 9 — and what 10 looks like in base infinity.">
 <style>
   :root{--paper:#f7f4ee;--ink:#20201c;--muted:#6b675e;--line:#ddd7cb;--card:#fffefb;--accent:#9a5b34;--glyph:#20201c;}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#171613;--ink:#eae6dc;--muted:#9a948a;--line:#332f28;--card:#1e1c18;--accent:#d59c6b;--glyph:#eae6dc;}}
@@ -14,96 +14,171 @@
   .wrap{max-width:720px;margin:0 auto;padding:52px 20px 80px}
   h1{font-size:40px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em}
   .tag{color:var(--muted);font-style:italic;font-size:19px;margin:0 0 30px}
+  h2{font-size:24px;margin:50px 0 6px;letter-spacing:-0.01em}
   .lede{color:var(--muted);margin:0 0 20px}
   p{margin:0 0 16px}
+  section{border-top:1px solid var(--line);padding-top:8px}
   a{color:var(--accent)}
-  .note{font-size:14px;color:var(--muted);min-height:18px}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:22px 0}
-  .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+  .note{font-size:14px;color:var(--muted)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+  .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0}
   .ctl label{font-size:14px;color:var(--muted)}
   select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink)}
   fieldset{border:1px solid var(--line);border-radius:9px;padding:6px 12px;margin:0}
-  fieldset label{margin-right:12px}
-  input[type=radio]{vertical-align:middle}
-  .row2{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
-  .seqout{width:150px;height:150px;background:var(--glyph);
-          -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mask-mode:alpha;
-          -webkit-mask-size:var(--msz,150px 150px);mask-size:var(--msz,150px 150px);
-          -webkit-mask-position:var(--mpos,0 0);mask-position:var(--mpos,0 0);}
-  .cap{font-size:13px;color:var(--muted);text-align:center;display:block;margin-top:6px}
+  fieldset label{margin-right:12px;font-size:14px}
+  .slider{width:100%;max-width:560px;margin:14px 0 6px}
+  canvas.bigout{width:150px;height:150px;image-rendering:auto;background:transparent}
   .kv{font-variant-numeric:tabular-nums}
-  .slider{width:100%;max-width:520px;margin:10px 0;accent-color:var(--accent)}
-  .related{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
-  footer{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:14px;color:var(--muted)}
+  .status{font-size:13px;color:var(--muted);min-height:18px;margin-top:6px}
+  .trip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+  .tcol{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+  .tlab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .arrow{color:var(--muted);font-size:22px}
+  canvas.sm{width:72px;height:72px;image-rendering:auto;background:transparent}
+  canvas.xs{width:48px;height:48px;image-rendering:auto;background:transparent}
+  .strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <h1>After Nine</h1>
-  <p class="tag">A model that learned to count by shape — and what it draws when the sequence runs out.</p>
-  <p class="lede">Capitals taught a net that upper- and lowercase are the same letter in two coats. This is its sibling, pointed at a different relationship: not case, but <em>order</em>. It was trained to take a glyph and morph it into the next one in its sequence — 2 after 1, 3 after 2 — as a slide you can scrub.</p><p class="lede">The edges are the point. Drag a digit forward and watch it settle into its successor. Then try 9. There is no tenth digit, so it has nowhere to land — and what it reaches for instead is the whole demo.</p>
-  <section class="box">
-    <div class="ctl">
-      
-      <label>Digit: <select id="ch"></select></label>
-      <fieldset>
-        <label><input type="radio" name="dir" value="fwd" checked> forward</label>
-        <label><input type="radio" name="dir" value="back"> backward</label>
-      </fieldset>
-    </div>
-    <div class="row2">
-      <div style="text-align:center">
-        <div id="out" class="seqout"></div>
-        <span class="cap">step <span id="stepn" class="kv">0</span> / <span id="stepmax" class="kv">0</span></span>
+  <p class="tag">What would the digit after 9 look like, if it got its own symbol?</p>
+
+  <p>Counting has a seam in it. You go 0, 1, 2, all the way to 9 — nine single symbols — and then
+  the symbols run out and you start reusing them: 10 is just a 1 and a 0 standing next to each other.
+  But that's a notation trick, not a fact about numbers. In a base big enough, every value up to the
+  base gets its <i>own</i> single glyph. So here's a question with no real answer: if the digits kept
+  going, what would the <b>tenth</b> one look like? Not "10" — one symbol, the successor of 9.</p>
+
+  <p>I taught a small neural network to walk the number line as an <i>image</i> operation. Across
+  hundreds of fonts it learned "given this digit, in this font's style, draw the one <i>k</i> steps
+  further along." It never saw a tenth digit, because there isn't one. Then I asked it for one anyway.</p>
+
+  <!-- THE QUESTION -->
+  <section>
+    <h2>The two edges</h2>
+    <p class="lede">One step forward off the end of 9. One step back off the front of 0. The model
+    has no training example for either — these are its best guess at glyphs that don't exist.</p>
+    <div class="box">
+      <div class="trip">
+        <div class="tcol"><canvas class="sm" id="e9in" width="64" height="64"></canvas><span class="tlab">9</span></div>
+        <span class="arrow">+1 →</span>
+        <div class="tcol"><canvas class="sm" id="e9out" width="64" height="64"></canvas><span class="tlab">after 9</span></div>
+        <span style="width:24px"></span>
+        <div class="tcol"><canvas class="sm" id="e0in" width="64" height="64"></canvas><span class="tlab">0</span></div>
+        <span class="arrow">−1 →</span>
+        <div class="tcol"><canvas class="sm" id="e0out" width="64" height="64"></canvas><span class="tlab">before 0</span></div>
       </div>
-      <div style="flex:1;min-width:260px">
-        <input type="range" id="slider" class="slider" min="0" max="0" value="0">
-        <div class="note" id="status">drag to watch it settle</div>
+      <p class="note">It can't mint a brand-new numeral, so it does the honest thing: it smears toward
+      the digits it does know. The "tenth digit" comes out as a ghost of the ones that already exist.</p>
+    </div>
+  </section>
+
+  <!-- WALK IT -->
+  <section>
+    <h2>Walk it to infinity</h2>
+    <p class="lede">Pick a digit and a direction, then drag. Each step feeds the model's own output
+    back in. For the first few steps it tracks the real number line; once it walks off the end it's
+    improvising, and if you keep going it collapses to the same blob no matter where you started —
+    the heat death of counting. That blob is your honest answer to "what's at infinity."</p>
+    <p class="note"><b>Try this:</b> start at <b>0</b>, push <b>forward</b>, and watch it climb 0, 1, 2,
+    3 before the picture melts. The melting isn't a bug — it's the model running out of real digits and
+    improvising past the edge.</p>
+    <div class="box">
+      <div class="ctl">
+        <label>Start from:</label>
+        <select id="seed"></select>
+        <fieldset>
+          <label><input type="radio" name="dir" value="fwd" checked> forward (+1)</label>
+          <label><input type="radio" name="dir" value="back"> backward (−1)</label>
+        </fieldset>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+        <div class="tcol"><canvas class="bigout" id="out" width="64" height="64"></canvas>
+          <span class="tlab">step <span class="kv" id="n">0</span></span></div>
+        <div style="flex:1;min-width:260px">
+          <input class="slider" id="slider" type="range" min="0" max="48" value="0">
+          <div class="status" id="status">drag to step along the line</div>
+        </div>
       </div>
     </div>
   </section>
-  <p class="related">Companion pieces: <a href="/after-zed">the letter after Z</a>, and the one that started it — <a href="/capitals">Capitals</a>, on casing as a transformation, and <a href="/letterspace">Letterspace</a>, on how a machine turns letters into a map you can walk around, and <a href="/fixed-points">Fixed Points</a>, on the shapes these operations can’t move.</p>
-  <footer>Built by Rob Heffern. A sibling of the Capitals model — a glyph successor net, trained on sequence instead of case. Static page, no model at runtime; the frames are precomputed.</footer>
-</div>
+
+  <!-- METHODS -->
+  <section>
+    <h2>How it works</h2>
+    <p>The model is a bottleneck autoencoder. It squeezes a glyph down to a small bundle of numbers —
+    enough to capture "which font, which position in the sequence" — and rebuilds the image from that
+    bundle, with no shortcut wire from input to output. Because it has to reconstruct from scratch, it
+    can't cheat by copying; it has to actually <i>know</i> what the next glyph looks like.</p>
+    <p>Alongside the squeezed glyph it gets two more inputs: a signed <b>step</b> (+3 means "three
+    further along," −1 means "one back") and a tag saying which sequence this is, so the digit line and
+    the alphabets don't blur into each other. Trained on every adjacent-ish pair within a few positions,
+    across hundreds of fonts, it learns stepping as a smooth operation rather than a memorized table.</p>
+    <p>Walking past the end of the digits is just feeding step +1 to a glyph the model has no "next" for.
+    It answers with the nearest thing it knows, and each further step compounds the guess until the
+    image forgets it was ever a number. There is no tenth digit. This is what the absence looks like.</p>
+  </section>
+
+  <footer>Built by Rob Heffern. The model, the data pipeline, and this page all run on open tools.</footer>
+</main>
+
 <script>
-(function(){
-  var DISP=150, SEQS=["digit"], DEFAULT={"seq":"digit","char":"9"};
-  var out=document.getElementById("out"), slider=document.getElementById("slider");
-  var stepn=document.getElementById("stepn"), stepmax=document.getElementById("stepmax");
-  var status=document.getElementById("status"), chSel=document.getElementById("ch");
-  var seqSel=document.getElementById("seq");
-  var MAN=null, seq=null, cur=null;
-  function nice(k){ return k.replace(/_/g," ").replace(/\b\w/g,function(m){return m.toUpperCase();}); }
-  function fillChars(){ chSel.innerHTML=""; MAN.seqs[seq].chars.forEach(function(c,i){ var o=document.createElement("option"); o.value=i; o.textContent=c; chSel.appendChild(o); }); }
-  function stripFor(ci,dir){ var ch=MAN.seqs[seq].chars[ci]; return (MAN.seqs[seq].strips||[]).filter(function(s){return s.char===ch&&s.dir===dir;})[0]; }
-  function pick(){
-    var ci=parseInt(chSel.value,10)||0, dir=(document.querySelector('input[name=dir]:checked')||{}).value||"fwd";
-    cur=stripFor(ci,dir);
-    if(!cur){ status.textContent="(no strip for that one)"; return; }
-    out.style.webkitMaskImage=out.style.maskImage="url(spr2/"+cur.file+")";
-    out.style.setProperty("--msz",(cur.frames*DISP)+"px "+DISP+"px");
-    slider.max=cur.frames-1; slider.value=0; stepmax.textContent=cur.frames-1;
-    show(0);
-  }
-  function show(n){
-    out.style.setProperty("--mpos",(-n*DISP)+"px 0");
-    stepn.textContent=n;
-    status.textContent = (cur && n>=cur.settled) ? "settled — the model’s answer for what comes next" : "drag to watch it settle";
-  }
-  chSel.addEventListener("change",pick);
-  document.querySelectorAll('input[name=dir]').forEach(function(r){ r.addEventListener("change",pick); });
-  slider.addEventListener("input",function(e){ show(parseInt(e.target.value,10)); });
-  if(seqSel){ seqSel.addEventListener("change",function(){ seq=seqSel.value; fillChars(); chSel.value=0; pick(); }); }
-  fetch("spr2/manifest.json").then(function(r){return r.json();}).then(function(m){
-    MAN=m;
-    if(seqSel){ SEQS.forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=nice(k); seqSel.appendChild(o); }); }
-    seq = (DEFAULT && DEFAULT.seq) || SEQS[0];
-    if(seqSel) seqSel.value=seq;
-    fillChars();
-    if(DEFAULT && DEFAULT.char!=null){ var idx=MAN.seqs[seq].chars.indexOf(DEFAULT.char); if(idx>=0) chSel.value=idx; }
-    pick();
-  }).catch(function(){ status.textContent="Couldn’t load the sprites — spr2/manifest.json didn’t fetch."; });
-})();
+const SIZE=64;
+const SEQ="digit";
+let man=null, seqChars=[], dir="fwd", stripImg=null, stripFrames=49;
+
+function loadImg(u){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});}
+// strips are RGBA alpha-masks: read the ALPHA channel
+function spriteFrame(img,step){const c=document.createElement("canvas");c.width=c.height=SIZE;const x=c.getContext("2d");x.clearRect(0,0,SIZE,SIZE);x.drawImage(img,step*SIZE,0,SIZE,SIZE,0,0,SIZE,SIZE);const d=x.getImageData(0,0,SIZE,SIZE).data;const f=new Float32Array(SIZE*SIZE);for(let i=0;i<SIZE*SIZE;i++)f[i]=d[i*4+3]/255;return f;}
+function drawTile(canvas,arr){const ctx=canvas.getContext("2d"),im=ctx.createImageData(SIZE,SIZE);const css=getComputedStyle(document.body).getPropertyValue("--glyph").trim();const m=css.match(/#?([0-9a-f]{6})/i);let r=32,gg=32,b=28;if(m){r=parseInt(m[1].substr(0,2),16);gg=parseInt(m[1].substr(2,2),16);b=parseInt(m[1].substr(4,2),16);}for(let i=0;i<SIZE*SIZE;i++){let v=arr[i];v=Math.max(0,Math.min(1,(v-0.45)*2.2+0.5));im.data[i*4]=r;im.data[i*4+1]=gg;im.data[i*4+2]=b;im.data[i*4+3]=Math.round(v*255);}ctx.clearRect(0,0,SIZE,SIZE);ctx.putImageData(im,0,0);}
+
+function stripFile(pos,d){return `spr2/it_${SEQ}_${String(pos).padStart(2,"0")}_${d}.png`;}
+
+async function showEdges(){
+  // after 9: digit pos9 fwd, frame 0 (seed) and frame 1 (one step)
+  const f9=await loadImg(stripFile(9,"fwd"));
+  drawTile(document.getElementById("e9in"),spriteFrame(f9,0));
+  drawTile(document.getElementById("e9out"),spriteFrame(f9,1));
+  const f0=await loadImg(stripFile(0,"back"));
+  drawTile(document.getElementById("e0in"),spriteFrame(f0,0));
+  drawTile(document.getElementById("e0out"),spriteFrame(f0,1));
+}
+
+async function loadStrip(){
+  const pos=+document.getElementById("seed").value;
+  stripImg=await loadImg(stripFile(pos,dir));
+  const info=man.seqs[SEQ].strips.find(s=>s.pos===pos&&s.dir===dir);
+  stripFrames=info?info.frames:49;
+  document.getElementById("slider").max=stripFrames-1;
+}
+function show(n){
+  if(!stripImg)return;
+  drawTile(document.getElementById("out"),spriteFrame(stripImg,n));
+  document.getElementById("n").textContent=n;
+  const st=document.getElementById("status");
+  // recursion compounds its own error, so it holds the line only a few steps
+  // regardless of where you start — keep the messaging honest to that.
+  if(n===0) st.textContent="your starting digit";
+  else if(n<=3) st.textContent="stepping along — it's still holding the digit's shape";
+  else if(n<=9) st.textContent="the error compounds each step — it's forgetting what a digit is";
+  else st.textContent="…and there's the blob. Every path ends here. This is infinity.";
+}
+
+async function init(){
+  man=await (await fetch("spr2/manifest.json")).json();
+  seqChars=man.seqs[SEQ].chars;
+  const sel=document.getElementById("seed");
+  sel.innerHTML=seqChars.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  sel.value=0; // start at 0 so the clean climb shows before it breaks down
+  sel.addEventListener("change",async()=>{await loadStrip();document.getElementById("slider").value=0;show(0);});
+  document.querySelectorAll('input[name=dir]').forEach(r=>r.addEventListener("change",async e=>{dir=e.target.value;await loadStrip();document.getElementById("slider").value=0;show(0);}));
+  document.getElementById("slider").addEventListener("input",e=>show(+e.target.value));
+  await showEdges();
+  await loadStrip(); show(0);
+}
+init();
 </script>
 </body>
 </html>
