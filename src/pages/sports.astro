@@ -104,6 +104,22 @@ const coming = ["AFL", "Figure Skating"];
     /* Equinox strip + Zodiac card teaser — both read sky.json so they agree with the wheel. */
     (function () {
       var SKY = "https://zodiac.palaich.net/sky.json";
+
+      // ----- Marquee highlights: a hand-kept list of the year's big set-pieces.
+      //   Fixed, known dates (not in sky.json). Merged into the teaser below so the
+      //   card leads with a real event when one is near, instead of a far-off
+      //   alignment. Prune past seasons / add next year's here as they're announced. -----
+      var HIGHLIGHTS = [
+        ["2026-12-18", "the CFP First Round"],
+        ["2026-12-30", "the CFP Quarterfinals"],
+        ["2026-12-31", "the NHL Winter Classic"],
+        ["2027-01-14", "the CFP Semifinals"],
+        ["2027-01-25", "the CFP National Championship"],
+        ["2027-02-14", "the Super Bowl"],
+        ["2027-02-20", "the NHL Stadium Series"],
+        ["2027-03-14", "Selection Sunday"],
+        ["2027-04-03", "the Final Four"]
+      ];
       function etToday(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
       function label(ds){ var d=new Date(ds+"T12:00:00"); return d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}); }
       function shortLabel(ds){ var d=new Date(ds+"T12:00:00"); return d.toLocaleDateString("en-US",{month:"long",day:"numeric"}); }
@@ -136,6 +152,7 @@ const coming = ["AFL", "Figure Skating"];
           (ev.equinoxes||[]).forEach(function(d){ if(d>TODAY) up.push([d,supset[d]?"a Super Equinox":"a Sports Equinox"]); });
           if(ev.perihelion&&ev.perihelion.date>TODAY) up.push([ev.perihelion.date,"Perihelion"]);
           (ev.eclipses||[]).forEach(function(d){ if(d>TODAY) up.push([d,"a Total Eclipse"]); });
+          HIGHLIGHTS.forEach(function(h){ if(h[0]>TODAY) up.push([h[0], h[1]]); });
           up.sort(function(a,b){return a[0]<b[0]?-1:1;});
           if(up.length){ var dd2=Math.round((new Date(up[0][0]+"T12:00:00")-new Date(TODAY+"T12:00:00"))/86400000);
             now.textContent="Next: "+up[0][1]+" in "+dd2+" day"+(dd2===1?"":"s")+" ("+shortLabel(up[0][0])+"). Step into the wheel →";
