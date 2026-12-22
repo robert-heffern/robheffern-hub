@@ -104,9 +104,12 @@ const coming = ["Figure Skating"];
   </style>
 
   <script is:inline>
-    /* Equinox strip + Zodiac card teaser — both read sky.json so they agree with the wheel. */
+    /* Equinox strip + Zodiac card teaser — read the current year's wheel file so they
+       agree with the wheel and stay fresh off the GitHub-Actions feed (the old sky.json
+       generator is ESPN-blocked on the VPS and no longer updates). */
     (function () {
-      var SKY = "https://zodiac.palaich.net/sky.json";
+      var SKY_YEAR = new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric"}).format(new Date());
+      var SKY = "https://zodiac.palaich.net/years/" + SKY_YEAR + ".json";
 
       // ----- Marquee highlights: a hand-kept list of the year's big set-pieces.
       //   Fixed, known dates (not in sky.json). Merged into the teaser below so the
