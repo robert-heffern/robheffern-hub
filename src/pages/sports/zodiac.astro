@@ -31,9 +31,9 @@ import Base from "../../layouts/Base.astro";
     <div class="z-legend" id="z-legend"></div>
 
     <div class="z-glossary">
-      <p><strong>Perihelion</strong> — the single fullest day of the year, the most games played at once.
-      <strong>Equinox</strong> — all four major leagues play the same day; a <strong>Super Equinox</strong> adds college football. (Only possible once all four majors exist.)
-      <strong>Total Eclipse</strong> — the Equinox's opposite: a dark day inside the season when all four majors are idle at once, like the All-Star break. (Also only once all four exist.)
+      <p><strong>Perihelion</strong> — the single fullest day in your sky, the most games at once across the leagues you've turned on.
+      <strong>Equinox</strong> — every league in your sky plays the same day.
+      <strong>Total Eclipse</strong> — the Equinox's opposite: a dark day inside the season when every league in your sky is idle at once, like an All-Star break.
       <strong>First / Last Light</strong> — a league's season opens or closes.
       <strong>The Turn</strong> — the midpoint of a league's offseason, marked where its seasons change over.
       Each league is only drawn in the years it existed, so the wheel thins as you travel back toward baseball's lone early seasons — and the winter toggle re-anchors the wheel to Aug–Jul so a whole winter season reads as one arc.</p>
@@ -217,11 +217,10 @@ import Base from "../../layouts/Base.astro";
         var muted="#a99a83", line="#352e26", gold="#c8a24a", ink="#ece3d4", bg="#14110f";
         var BAND={}; shown.forEach(function(lg,i){ BAND[lg]=178-i*9; });
 
-        // spike scale over the shown leagues
-        var maxTot=1, dayTotal={};
-        shown.forEach(function(lg){ (leagues[lg].days||[]).forEach(function(x){ dayTotal[x.date]=(dayTotal[x.date]||0)+x.count; }); });
-        for(var dk in dayTotal){ if(dayTotal[dk]>maxTot) maxTot=dayTotal[dk]; }
-        var scale=SPIKE_MAX/maxTot;
+        // spike scaling — each league scaled to ITS OWN busiest day, so a high-volume league
+        // (college hoops) does not swamp a low-volume one (NHL); stacked, total budget = SPIKE_MAX
+        var lgMax={}; shown.forEach(function(lg){ var m=1; (leagues[lg].days||[]).forEach(function(x){ if(x.count>m) m=x.count; }); lgMax[lg]=m; });
+        var perBudget=SPIKE_MAX/Math.max(1,shown.length);
         var Y=view.year, LAB=view.label;
 
         var svg=mk("svg",{viewBox:"0 0 "+SZ+" "+SZ, role:"img", "aria-label":"The "+LAB+" sporting year as a wheel"});
@@ -277,40 +276,39 @@ import Base from "../../layouts/Base.astro";
           var a=ang(ds), r=SPIKE0, tip=tipFor(ds), op=isFut(ds)?GHOST:.9;
           shown.forEach(function(lg){
             var c=perLg[lg][ds]; if(!c) return;
-            var len=c*scale, p0=pol(a,r), p1=pol(a,r+len);
+            var len=(c/lgMax[lg])*perBudget, p0=pol(a,r), p1=pol(a,r+len);
             svg.appendChild(mk("line",{x1:p0[0].toFixed(1),y1:p0[1].toFixed(1),x2:p1[0].toFixed(1),y2:p1[1].toFixed(1),stroke:leagues[lg].color,"stroke-width":1.6,"stroke-linecap":"round",opacity:op}, tip));
             r+=len;
           });
         });
 
-        // ---- the sky's events, computed from the day data so they behave the same in
-        //      the calendar-year view, the winter-spanning view, and early single-league
-        //      years. Events are big-4 based (the "sky"), independent of the toggles. ----
-        var big4here = present.filter(function(lg){ return BIG4.indexOf(lg)>=0; });
+        // ---- the sky's events, computed live over the leagues you have turned ON (your sky).
+        //      Perihelion = fullest day across them; Equinox = they all play the same day;
+        //      Total Eclipse = they are all idle inside the season. Equinox/Eclipse need >=2
+        //      leagues; the big-four default sky reproduces the classic sports-equinox. ----
+        var big4here = shown.slice();   // "the sky" = the leagues you have turned on
         var b4day={}, b4set={}, cfbday={};
         big4here.forEach(function(lg){ (leagues[lg].days||[]).forEach(function(x){
           b4day[x.date]=(b4day[x.date]||0)+x.count; (b4set[x.date]=b4set[x.date]||{})[lg]=1; }); });
         if(present.indexOf("cfb")>=0){ (leagues.cfb.days||[]).forEach(function(x){ cfbday[x.date]=x.count; }); }
 
-        // Perihelion — the single fullest big-4 day (played days only; a scheduled day can't claim it)
+        // Perihelion — the single fullest day across your sky (played days only)
         var per={date:null,count:-1};
         Object.keys(b4day).forEach(function(ds){ if(b4day[ds]>per.count && !isFut(ds)) per={date:ds,count:b4day[ds]}; });
 
-        // Equinox / Super Equinox — only possible once all four majors exist
-        var equ=[], sup=[];
-        if(big4here.length===4){
+        // Equinox — every league in your sky plays the same day (needs >=2 leagues)
+        var equ=[], sup=[];   // sup stays empty: no Super Equinox in the sky anymore
+        if(big4here.length>=2){
           Object.keys(b4set).sort().forEach(function(ds){
-            if(BIG4.every(function(lg){ return b4set[ds][lg]; })){ equ.push(ds); if((cfbday[ds]||0)>0) sup.push(ds); }
+            if(big4here.every(function(lg){ return b4set[ds][lg]; })) equ.push(ds);
           });
         }
 
-        // Total Eclipse — the Equinox's twin: a dark day INSIDE a big-4 season arc when
-        //   every major is idle at once (the All-Star break, a holiday). Only meaningful
-        //   once all four majors exist, so — like the Equinox — it isn't marked before then,
-        //   which also keeps early single-league wheels clean. Arc-bounded: the empty
-        //   offseason never counts.
+        // Total Eclipse — the Equinox's twin: a dark day INSIDE a season arc of your sky when
+        //   every league in it is idle at once (an All-Star break, a holiday). Needs >=2
+        //   leagues; arc-bounded, so the empty offseason never counts.
         var eclSet={};
-        if(big4here.length===4){
+        if(big4here.length>=2){
           big4here.forEach(function(lg){ (leagues[lg].seasons||[]).forEach(function(s){
             var a=new Date(s.start+"T12:00:00").getTime(), b=new Date(s.end+"T12:00:00").getTime();
             for(var t=a;t<=b;t+=86400000){ var ds=isoOf(new Date(t)); if(!b4day[ds] && !isFut(ds)) eclSet[ds]=1; }
@@ -326,10 +324,10 @@ import Base from "../../layouts/Base.astro";
         }
         // Eclipse + Equinox glyphs. Upcoming (scheduled) equinoxes are drawn ghosted with a countdown.
         function daysAway(d){ return Math.round((new Date(d+"T12:00:00")-new Date((liveCut||TODAY)+"T12:00:00"))/86400000); }
-        ecl.forEach(function(d){ var p=pol(ang(d),R_RIM); svg.appendChild(mk("circle",{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:3.4,fill:bg,stroke:muted,"stroke-width":1}, "Total Eclipse — every major league idle ("+d+")")); });
+        ecl.forEach(function(d){ var p=pol(ang(d),R_RIM); svg.appendChild(mk("circle",{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:3.4,fill:bg,stroke:muted,"stroke-width":1}, "Total Eclipse — every league in your sky idle ("+d+")")); });
         equ.forEach(function(d){
           var isup=sup.indexOf(d)>=0, future=isFut(d), p=pol(ang(d),R_RIM);
-          var base=(isup?"Super Equinox — all four majors + college football":"Sports Equinox — all four majors play");
+          var base="Equinox — every league in your sky plays";
           var tip= future ? (base+" — upcoming, "+d+" (in "+daysAway(d)+" day"+(daysAway(d)===1?"":"s")+")") : (base+" ("+d+")");
           var el=mk("circle",{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:isup?5:3.6,fill:future?"none":gold,stroke:(future||isup)?(future?gold:ink):"none","stroke-width":(future||isup)?1.2:0,opacity:future?0.95:1}, tip);
           if(future) el.setAttribute("stroke-dasharray","2 2");
@@ -392,13 +390,13 @@ import Base from "../../layouts/Base.astro";
         if(now){
           if(shown.length){
             var names=shown.map(function(lg){return leagues[lg].label;}).join(", ");
-            var txt=LAB+": "+shown.length+" league"+(shown.length===1?"":"s")+" shown ("+names+").";
+            var txt=LAB+": "+shown.length+" league"+(shown.length===1?"":"s")+" in your sky ("+names+").";
             if(per.date){ txt+=" Fullest day"+(liveCut?" so far":"")+": "+new Date(per.date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"})+", "+per.count+" games."; }
             var upc=equ.filter(function(d){ return isFut(d); }), pastEqu=equ.length-upc.length;
-            if(pastEqu){ txt+=" "+pastEqu+" Equinox"+(pastEqu===1?"":"es")+(sup.filter(function(d){return !isFut(d);}).length?" (incl. Super)":"")+(liveCut?" so far":"")+"."; }
+            if(pastEqu){ txt+=" "+pastEqu+" Equinox"+(pastEqu===1?"":"es")+(liveCut?" so far":"")+"."; }
             if(ecl.length){ txt+=" "+ecl.length+" Eclipse"+(ecl.length===1?"":"s")+"."; }
-            if(upc.length){ var nd=upc[0], isNs=sup.indexOf(nd)>=0, dA=Math.round((new Date(nd+"T12:00:00")-new Date(liveCut+"T12:00:00"))/86400000);
-              txt+=" Next "+(isNs?"Super ":"Sports ")+"Equinox: "+new Date(nd+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"})+" (in "+dA+" day"+(dA===1?"":"s")+")"+(upc.length>1?", "+upc.length+" upcoming":"")+"."; }
+            if(upc.length){ var nd=upc[0], dA=Math.round((new Date(nd+"T12:00:00")-new Date(liveCut+"T12:00:00"))/86400000);
+              txt+=" Next Equinox: "+new Date(nd+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"})+" (in "+dA+" day"+(dA===1?"":"s")+")"+(upc.length>1?", "+upc.length+" upcoming":"")+"."; }
             now.textContent=txt;
           } else { now.textContent=LAB+": pick a league to show."; }
         }
