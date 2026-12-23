@@ -95283,7 +95283,8 @@
 "the-astrologer-on-the-cliff"
 ],
 "Rhetoric": [
-"just-rhetoric"
+"just-rhetoric",
+"written-by-the-room"
 ],
 "Sense": [
 "ten-chairs",
@@ -95349,6 +95350,12 @@
 ],
 "Sign and Symbol": [
 "the-word-you-cant-hand-over"
+],
+"Happiness": [
+"the-tears-you-have-to-lose"
+],
+"Honor": [
+"too-good-to-keep"
 ]
 },
 "essays_by_sub": {
@@ -95488,6 +95495,15 @@
 ],
 "Sign and Symbol 2b": [
 "the-word-you-cant-hand-over"
+],
+"Happiness 7c(3)": [
+"the-tears-you-have-to-lose"
+],
+"Honor 3a": [
+"too-good-to-keep"
+],
+"Rhetoric 3c": [
+"written-by-the-room"
 ]
 },
 "essays": {
@@ -95866,6 +95882,30 @@
 "idea": "2b",
 "subidea": "Sign and Symbol 2b",
 "excerpt": "Teaching looks like pouring what you know into another head through words. Augustine and his teenage son took that bucket apart and found the words carry nothing at all."
+},
+"the-tears-you-have-to-lose": {
+"slug": "the-tears-you-have-to-lose",
+"title": "The Tears You Have to Lose",
+"category": "Happiness",
+"idea": "7c(3)",
+"subidea": "Happiness 7c(3)",
+"excerpt": "We assume no truly good soul could be perfectly happy in heaven while others burn forever — so heaven must hide hell, or stay unfinished. The tradition refuses both, and the price it names is paid not by the damned but by the saved: their compassion."
+},
+"too-good-to-keep": {
+"slug": "too-good-to-keep",
+"title": "Too Good to Keep",
+"category": "Honor",
+"idea": "3a",
+"subidea": "Honor 3a",
+"excerpt": "A community honors its best and cuts them down with the same hand — the very excellence that earns a statue is what a crowd of near-equals can't forgive. Athens exiled Aristides for the crime of being called “the Just” too often."
+},
+"written-by-the-room": {
+"slug": "written-by-the-room",
+"title": "Written by the Room",
+"category": "Rhetoric",
+"idea": "3c",
+"subidea": "Rhetoric 3c",
+"excerpt": "Oratory looks like a speaker working on a passive crowd. It's the reverse: the one art built entirely around the hearer — who fixes what the speech is about, supplies its proofs, and caps how honest it can be. The room is the hidden author."
 }
 }
 }
