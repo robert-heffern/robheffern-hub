@@ -12,9 +12,10 @@ const sports = [
   { name: "NFL", emoji: "🏈", blurb: "18,234 games back to 1920. Find this Sunday's twin.", href: "https://nfl.palaich.net" },
   { name: "NRL", emoji: "🏉", blurb: "A century of rugby league — 14,951 games since 1908, matched live.", href: "https://nrl.palaich.net" },
   { name: "AFL", emoji: "🏟️", blurb: "Aussie rules back to 1897 — 16,646 VFL/AFL games, matched live.", href: "https://afl.palaich.net" },
+  { name: "Figure Skating", emoji: "⛸️", blurb: "Every judged performance as a point in one space — find a skate's echoes across all scoring eras.", href: "https://figureskating.palaich.net" },
 ];
 
-const coming = ["Figure Skating"];
+const coming = [];
 ---
 <Base title="Sports Similarity — Rob Heffern" description="Which game in history most resembles the one you're watching right now?">
   <main class="wrap">
@@ -58,7 +59,7 @@ const coming = ["Figure Skating"];
       ))}
     </section>
 
-    <p class="coming">More on the workbench: {coming.join(" · ")}.</p>
+    {coming.length > 0 && <p class="coming">More on the workbench: {coming.join(" · ")}.</p>}
   </main>
 
   <style>
